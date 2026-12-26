@@ -12,6 +12,9 @@ import {
   VDropdownItem,
   VLoading,
   VPageHeader,
+  VPageShell,
+  VListToolbar,
+  VSpace,
   VPagination,
   VStatusDot,
   VTag,
@@ -168,151 +171,166 @@ onMounted(() => {
 </script>
 
 <template>
-  <VPageHeader title="OIDC 应用">
-    <template #icon><IconPlug /></template>
-    <template #actions>
-      <VButton type="secondary" @click="creating = true">创建应用</VButton>
-    </template>
-  </VPageHeader>
-  <div class="oidc-apps-page m-0 space-y-4 md:m-4">
-    <VCard :body-class="['!p-0']">
-      <template #header>
-        <div class="oidc-apps-toolbar">
-          <div>
-            <h2 class="text-sm font-medium text-gray-900">已注册应用</h2>
-            <p class="mt-1 text-xs text-gray-500">
-              共 {{ result?.total ?? 0 }} 个应用，查看接入凭据并管理访问权限。
-            </p>
-          </div>
-          <div class="oidc-apps-search">
-            <SearchInput
-              v-model="keyword"
-              placeholder="按应用名称搜索"
-              @update:model-value="handleSearch"
-            />
-            <VButton size="sm" :loading="loading" @click="refresh">刷新</VButton>
-          </div>
-        </div>
-      </template>
-      <VLoading v-if="loading" />
-      <div v-else-if="loadError" role="alert" class="p-8 text-center text-sm text-gray-600">
-        <p class="mb-4">无法加载应用，请检查登录状态和管理权限后重试。</p>
-        <VButton @click="refresh">重新加载</VButton>
-      </div>
-      <VEmpty
-        v-else-if="!items.length"
-        :title="keyword ? '没有匹配的应用' : '还没有 OIDC 应用'"
-        :message="
-          keyword
-            ? '试试其他名称，或清空搜索查看全部应用。'
-            : '创建应用后获取 Client ID 和接入凭据，使用 Halo 账户登录。'
-        "
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader title="OIDC 应用">
+        <template #icon><IconPlug /></template>
         <template #actions>
-          <VButton v-if="keyword" @click="clearSearch">清空搜索</VButton>
-          <VButton v-else type="secondary" @click="creating = true">创建第一个应用</VButton>
+          <VButton color="neutral" variant="solid" @click="creating = true">创建应用</VButton>
         </template>
-      </VEmpty>
-      <div v-else class="oidc-entity-list">
-        <VEntityContainer>
-          <VEntity v-for="client in items" :key="client.name">
-            <template #start>
-              <div class="oidc-app-summary">
-                <button class="oidc-app-name" @click="showCredentials(client)">
-                  {{ client.displayName }}
-                </button>
-                <div class="oidc-app-labels">
-                  <VTag>{{
-                    client.clientType === 'CONFIDENTIAL' ? '机密客户端' : '公开客户端'
-                  }}</VTag>
-                  <span class="text-xs text-gray-500">
-                    {{
-                      client.accessPolicy === 'ROLES'
-                        ? `指定角色（${client.roles?.length ?? 0}）`
-                        : '所有已登录用户'
-                    }}
-                  </span>
+      </VPageHeader>
+    </template>
+    <div class="oidc-apps-page oidc-stack">
+      <VCard flush>
+        <template #header>
+          <div class="oidc-apps-toolbar">
+            <div>
+              <h2 class="text-sm oidc-weight-medium text-foreground">已注册应用</h2>
+              <p class="mt-1 text-xs text-foreground-muted">
+                共 {{ result?.total ?? 0 }} 个应用，查看接入凭据并管理访问权限。
+              </p>
+            </div>
+            <VListToolbar :refreshing="loading" refresh-label="刷新应用" @refresh="refresh">
+              <template #search>
+                <SearchInput
+                  v-model="keyword"
+                  placeholder="按应用名称搜索"
+                  @update:model-value="handleSearch"
+                />
+              </template>
+            </VListToolbar>
+          </div>
+        </template>
+        <VLoading v-if="loading" />
+        <div
+          v-else-if="loadError"
+          role="alert"
+          class="p-8 text-center text-sm text-foreground-secondary"
+        >
+          <p class="mb-4">无法加载应用，请检查登录状态和管理权限后重试。</p>
+          <VButton @click="refresh">重新加载</VButton>
+        </div>
+        <VEmpty
+          v-else-if="!items.length"
+          :title="keyword ? '没有匹配的应用' : '还没有 OIDC 应用'"
+          :message="
+            keyword
+              ? '试试其他名称，或清空搜索查看全部应用。'
+              : '创建应用后获取 Client ID 和接入凭据，使用 Halo 账户登录。'
+          "
+        >
+          <template #actions>
+            <VButton v-if="keyword" @click="clearSearch">清空搜索</VButton>
+            <VButton v-else color="neutral" variant="solid" @click="creating = true"
+              >创建第一个应用</VButton
+            >
+          </template>
+        </VEmpty>
+        <div v-else class="oidc-entity-list">
+          <VEntityContainer>
+            <VEntity v-for="client in items" :key="client.name">
+              <template #start>
+                <div class="oidc-app-summary">
+                  <button type="button" class="oidc-app-name" @click="showCredentials(client)">
+                    {{ client.displayName }}
+                  </button>
+                  <div class="oidc-app-labels">
+                    <VTag>{{
+                      client.clientType === 'CONFIDENTIAL' ? '机密客户端' : '公开客户端'
+                    }}</VTag>
+                    <span class="text-xs text-foreground-muted">
+                      {{
+                        client.accessPolicy === 'ROLES'
+                          ? `指定角色（${client.roles?.length ?? 0}）`
+                          : '所有已登录用户'
+                      }}
+                    </span>
+                  </div>
+                  <p
+                    v-if="client.description"
+                    class="oidc-app-description"
+                    :title="client.description"
+                  >
+                    {{ client.description }}
+                  </p>
                 </div>
-                <p
-                  v-if="client.description"
-                  class="oidc-app-description"
-                  :title="client.description"
+                <div class="oidc-app-identifiers">
+                  <div class="oidc-app-client-id">
+                    <span class="text-xs text-foreground-muted">Client ID</span>
+                    <code class="select-all text-xs text-foreground-secondary">{{
+                      client.clientId
+                    }}</code>
+                    <VButton size="sm" @click="copyText(client.clientId!)">复制</VButton>
+                  </div>
+                  <p class="oidc-app-callback" :title="client.redirectUris?.join('\n')">
+                    <span class="text-foreground-muted">回调</span> {{ client.redirectUris?.[0] }}
+                    <span v-if="(client.redirectUris?.length ?? 0) > 1">
+                      （共 {{ client.redirectUris?.length }} 个）
+                    </span>
+                  </p>
+                </div>
+              </template>
+              <template #end>
+                <VSpace wrap>
+                  <VStatusDot
+                    :color="client.enabled ? 'success' : 'neutral'"
+                    :text="client.enabled ? '已启用' : '已停用'"
+                  />
+                  <VButton size="sm" @click="showCredentials(client)">接入信息</VButton>
+                  <VButton size="sm" @click="editing = client">编辑</VButton>
+                </VSpace>
+              </template>
+              <template #dropdownItems>
+                <VDropdownItem :disabled="!!busyClient" @click="toggle(client)">
+                  {{ client.enabled ? '停用应用' : '启用应用' }}
+                </VDropdownItem>
+                <VDropdownItem
+                  v-if="client.clientType === 'CONFIDENTIAL'"
+                  @click="resetSecret(client)"
+                  >重置密钥</VDropdownItem
                 >
-                  {{ client.description }}
-                </p>
-              </div>
-              <div class="oidc-app-identifiers">
-                <div class="oidc-app-client-id">
-                  <span class="text-xs text-gray-500">Client ID</span>
-                  <code class="select-all text-xs text-gray-700">{{ client.clientId }}</code>
-                  <VButton size="sm" @click="copyText(client.clientId!)">复制</VButton>
-                </div>
-                <p class="oidc-app-callback" :title="client.redirectUris?.join('\n')">
-                  <span class="text-gray-400">回调</span> {{ client.redirectUris?.[0] }}
-                  <span v-if="(client.redirectUris?.length ?? 0) > 1">
-                    （共 {{ client.redirectUris?.length }} 个）
-                  </span>
-                </p>
-              </div>
-            </template>
-            <template #end>
-              <VStatusDot
-                :state="client.enabled ? 'success' : 'default'"
-                :text="client.enabled ? '已启用' : '已停用'"
-              />
-              <VButton size="sm" @click="showCredentials(client)">接入信息</VButton>
-              <VButton size="sm" @click="editing = client">编辑</VButton>
-            </template>
-            <template #dropdownItems>
-              <VDropdownItem :disabled="!!busyClient" @click="toggle(client)">
-                {{ client.enabled ? '停用应用' : '启用应用' }}
-              </VDropdownItem>
-              <VDropdownItem
-                v-if="client.clientType === 'CONFIDENTIAL'"
-                @click="resetSecret(client)"
-                >重置密钥</VDropdownItem
-              >
-              <VDropdownItem type="danger" @click="confirmDelete(client)">删除应用</VDropdownItem>
-            </template>
-          </VEntity>
-        </VEntityContainer>
-      </div>
-      <VPagination
-        v-if="(result?.total ?? 0) > 0"
-        v-model:page="page"
-        v-model:size="size"
-        :total="result?.total ?? 0"
-        @change="refresh"
-      />
-    </VCard>
-    <VCard class="oidc-endpoints-card">
-      <template #header>
-        <div class="oidc-endpoints-heading">
-          <div>
-            <h2 class="text-sm font-medium text-gray-900">OIDC 服务端点</h2>
-            <p class="mt-1 text-xs text-gray-500">
-              第三方应用可通过 Discovery 自动读取以下地址；服务开关见插件详情 → 设置。
-            </p>
+                <VDropdownItem type="danger" @click="confirmDelete(client)">删除应用</VDropdownItem>
+              </template>
+            </VEntity>
+          </VEntityContainer>
+        </div>
+        <VPagination
+          v-if="(result?.total ?? 0) > 0"
+          v-model:page="page"
+          v-model:size="size"
+          :total="result?.total ?? 0"
+          @change="refresh"
+        />
+      </VCard>
+      <VCard class="oidc-endpoints-card">
+        <template #header>
+          <div class="oidc-endpoints-heading">
+            <div>
+              <h2 class="text-sm oidc-weight-medium text-foreground">OIDC 服务端点</h2>
+              <p class="mt-1 text-xs text-foreground-muted">
+                第三方应用可通过 Discovery 自动读取以下地址；服务开关见插件详情 → 设置。
+              </p>
+            </div>
+          </div>
+        </template>
+        <div class="oidc-endpoint-grid">
+          <div v-for="endpoint in oidcEndpoints" :key="endpoint.label" class="oidc-endpoint-row">
+            <span class="oidc-endpoint-label">{{ endpoint.label }}</span>
+            <a
+              v-if="endpoint.label !== 'Issuer URL'"
+              :href="endpoint.path"
+              target="_blank"
+              rel="noreferrer"
+              class="oidc-endpoint-url"
+              >{{ endpoint.path }}</a
+            >
+            <span v-else class="oidc-endpoint-url">{{ endpoint.path }}</span>
+            <VButton size="sm" @click="copyText(endpoint.path)">复制</VButton>
           </div>
         </div>
-      </template>
-      <div class="oidc-endpoint-grid">
-        <div v-for="endpoint in oidcEndpoints" :key="endpoint.label" class="oidc-endpoint-row">
-          <span class="oidc-endpoint-label">{{ endpoint.label }}</span>
-          <a
-            v-if="endpoint.label !== 'Issuer URL'"
-            :href="endpoint.path"
-            target="_blank"
-            rel="noreferrer"
-            class="oidc-endpoint-url"
-            >{{ endpoint.path }}</a
-          >
-          <span v-else class="oidc-endpoint-url">{{ endpoint.path }}</span>
-          <VButton size="sm" @click="copyText(endpoint.path)">复制</VButton>
-        </div>
-      </div>
-    </VCard>
-  </div>
+      </VCard>
+    </div>
+  </VPageShell>
   <ClientForm v-if="creating || editing" :client="editing" @close="closeForm" @saved="save" />
   <ClientSecret
     v-if="credentials"
@@ -324,263 +342,249 @@ onMounted(() => {
 </template>
 
 <style>
-.oidc-apps-toolbar {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-}
-
-.oidc-apps-toolbar h2,
-.oidc-endpoints-heading h2 {
-  letter-spacing: -0.01em;
-}
-
-.oidc-entity-list {
-  overflow-x: auto;
-}
-
-.oidc-entity-list table {
-  table-layout: fixed;
-}
-
-.oidc-entity-list .entity-body {
-  min-height: 92px;
-}
-
-.oidc-entity-list .entity-wrapper {
-  border-bottom: 1px solid #eef2f7;
-}
-
-.oidc-entity-list .entity-wrapper:last-child {
-  border-bottom: 0;
-}
-
-.oidc-entity-list .entity-start-wrapper {
-  width: calc(100% - 350px);
-}
-
-.oidc-entity-list .entity-end-wrapper {
-  width: 350px;
-}
-
-.oidc-endpoints-card .card-header {
-  border-bottom: 1px solid #e5e7eb;
-  background: #f8fafc;
-  padding: 18px 20px;
-}
-
-.oidc-endpoints-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.oidc-endpoint-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
-  padding: 16px 20px 20px;
-}
-
-.oidc-endpoint-row {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background: #fbfdff;
-  padding: 9px 10px;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.oidc-endpoint-row:hover {
-  border-color: #bfdbfe;
-  background: #f8fbff;
-}
-
-.oidc-endpoint-label {
-  flex: 0 0 92px;
-  color: #475569;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.oidc-endpoint-url {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  color: #2563eb;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.oidc-endpoint-url:hover {
-  text-decoration: underline;
-}
-
-.oidc-apps-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.oidc-apps-page .entity-start {
-  min-width: 0;
-  gap: 32px;
-  width: 100%;
-}
-
-.oidc-apps-page .entity-end {
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-start;
-}
-
-.oidc-app-summary {
-  min-width: 0;
-  flex: 0 0 240px;
-}
-
-.oidc-app-identifiers {
-  min-width: 0;
-  flex: 1;
-}
-
-.oidc-apps-page .pagination {
-  border-top: 1px solid #e5e7eb;
-  padding: 10px 20px;
-}
-
-.oidc-app-name {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  color: #111827;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.oidc-app-name:hover {
-  color: #2563eb;
-}
-
-.oidc-app-labels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.oidc-app-description {
-  overflow: hidden;
-  margin-top: 8px;
-  color: #6b7280;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.oidc-app-identifiers {
-  min-width: 0;
-}
-
-.oidc-app-client-id {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.oidc-app-client-id span {
-  flex-shrink: 0;
-}
-
-.oidc-app-client-id code {
-  overflow-wrap: anywhere;
-}
-
-.oidc-app-callback {
-  overflow: hidden;
-  max-width: 440px;
-  margin-top: 8px;
-  color: #6b7280;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 1279px) {
-  .oidc-entity-list .entity-start-wrapper,
-  .oidc-entity-list .entity-end-wrapper {
-    width: auto;
+@layer halo-plugins.oidc-server {
+  .oidc-apps-toolbar {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0.875rem 1rem;
   }
 
-  .oidc-apps-page .entity-start {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
+  .oidc-apps-toolbar h2,
+  .oidc-endpoints-heading h2 {
+    letter-spacing: -0.01em;
+  }
+
+  .oidc-entity-list {
+    overflow-x: auto;
+  }
+
+  .oidc-entity-list table {
+    table-layout: fixed !important;
   }
 
   .oidc-entity-list .entity-body {
-    min-height: 0;
+    min-height: 5.75rem;
   }
 
-  .oidc-app-summary {
-    flex-basis: auto;
+  .oidc-entity-list .entity-wrapper {
+    border-bottom: 1px solid var(--ui-color-border);
   }
 
-  .oidc-app-identifiers {
-    width: 100%;
+  .oidc-entity-list .entity-wrapper:last-child {
+    border-bottom: 0;
   }
-}
 
-@media (max-width: 767px) {
-  .oidc-endpoint-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .oidc-entity-list .entity-start-wrapper {
+    width: calc(100% - 22rem) !important;
+  }
+
+  .oidc-entity-list .entity-end-wrapper {
+    width: 22rem !important;
   }
 
   .oidc-endpoints-heading {
-    align-items: flex-start;
-    flex-direction: column;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .oidc-endpoint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 1rem;
+  }
+
+  .oidc-endpoint-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--ui-radius);
+    border: 1px solid var(--ui-color-border);
+    background: var(--ui-color-surface);
+    padding: var(--ui-control-padding-x-md);
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .oidc-endpoint-row:hover {
+    border-color: var(--ui-color-primary);
+    background: var(--ui-color-surface-hover);
+  }
+
+  .oidc-endpoint-label {
+    flex: 0 0 5.75rem;
+    color: var(--ui-color-foreground-secondary);
+    font-size: var(--ui-control-font-size-xs);
+    font-weight: 500;
+  }
+
+  .oidc-endpoint-url {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    color: var(--ui-color-primary-strong);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--ui-control-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .oidc-endpoint-url:hover {
+    text-decoration: underline;
+  }
+
+  .oidc-apps-page .entity-start {
+    min-width: 0;
+    gap: 2rem !important;
+    width: 100%;
+  }
+
+  .oidc-app-summary {
+    min-width: 0;
+    flex: 0 0 240px;
+  }
+
+  .oidc-app-identifiers {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .oidc-apps-page .pagination {
+    border-top: 1px solid var(--ui-color-border);
+    padding: 10px 20px;
+  }
+
+  .oidc-app-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-color-foreground);
+    font-size: var(--ui-control-font-size-md);
+    font-weight: 500;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .oidc-app-name:hover {
+    color: var(--ui-color-primary-strong);
+  }
+
+  .oidc-app-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .oidc-app-description {
+    overflow: hidden;
+    margin-top: 8px;
+    color: var(--ui-color-foreground-muted);
+    font-size: var(--ui-control-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .oidc-app-identifiers {
+    min-width: 0;
+  }
+
+  .oidc-app-client-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
   }
 
-  .oidc-apps-search {
-    width: 100%;
-    justify-content: space-between;
+  .oidc-app-client-id span {
+    flex-shrink: 0;
   }
 
-  .oidc-apps-page .entity-wrapper,
-  .oidc-apps-page .entity-start-wrapper,
-  .oidc-apps-page .entity-end-wrapper {
-    display: block;
-  }
-
-  .oidc-apps-page .entity-start-wrapper {
-    padding-bottom: 8px;
-  }
-
-  .oidc-apps-page .entity-end {
-    flex-wrap: wrap;
-    justify-content: flex-start;
+  .oidc-app-client-id code {
+    overflow-wrap: anywhere;
   }
 
   .oidc-app-callback {
-    max-width: calc(100vw - 48px);
+    overflow: hidden;
+    max-width: 440px;
+    margin-top: 8px;
+    color: var(--ui-color-foreground-muted);
+    font-size: var(--ui-control-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1279px) {
+    .oidc-entity-list .entity-start-wrapper,
+    .oidc-entity-list .entity-end-wrapper {
+      width: auto !important;
+    }
+
+    .oidc-apps-page .entity-start {
+      align-items: flex-start;
+      flex-direction: column !important;
+      gap: 0.75rem !important;
+    }
+
+    .oidc-entity-list .entity-body {
+      min-height: 0;
+    }
+
+    .oidc-app-summary {
+      flex-basis: auto;
+    }
+
+    .oidc-app-identifiers {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .oidc-endpoint-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .oidc-endpoints-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .oidc-apps-page .entity-wrapper,
+    .oidc-apps-page .entity-start-wrapper,
+    .oidc-apps-page .entity-end-wrapper {
+      display: block !important;
+    }
+
+    .oidc-apps-page .entity-start-wrapper {
+      padding-bottom: 0.5rem;
+      min-width: 0;
+    }
+
+    .oidc-apps-page .entity-end-wrapper,
+    .oidc-apps-page .entity-start-wrapper {
+      width: 100% !important;
+    }
+    .oidc-endpoint-row {
+      flex-wrap: wrap;
+    }
+    .oidc-endpoint-label {
+      flex-basis: 100%;
+    }
+
+    .oidc-app-callback {
+      max-width: 100%;
+    }
   }
 }
 </style>
