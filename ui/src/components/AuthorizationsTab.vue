@@ -38,30 +38,64 @@ function revoke(item: OidcConsentResponse) {
 onMounted(refresh)
 </script>
 <template>
-  <div class="p-4">
-    <h2 class="mb-4 text-base font-medium">已授权的应用</h2>
+  <div class="oidc-authorizations">
+    <h2 class="mb-4 text-base oidc-weight-medium">已授权的应用</h2>
     <VLoading v-if="loading" /><VEmpty
       v-else-if="!items.length"
       title="暂无应用授权"
       message="使用 OIDC 应用登录后，授权记录会显示在这里。"
     />
-    <div v-else class="divide-y rounded border">
-      <div
-        v-for="item in items"
-        :key="item.name"
-        class="flex items-center justify-between gap-4 p-4"
-      >
-        <div>
-          <p class="font-medium">{{ item.displayName }}</p>
-          <p class="text-xs text-gray-500">
+    <div v-else class="oidc-authorizations-list">
+      <div v-for="item in items" :key="item.name" class="oidc-authorization-row">
+        <div class="oidc-authorization-description">
+          <p class="oidc-weight-medium">{{ item.displayName }}</p>
+          <p class="text-xs text-foreground-muted">
             {{ describeScopes(item.scopes) }} ·
             {{ item.grantedAt ? new Date(item.grantedAt).toLocaleString() : '' }}
           </p>
         </div>
-        <VButton v-if="!item.revoked" size="sm" type="secondary" @click="revoke(item)"
+        <VButton
+          v-if="!item.revoked"
+          size="sm"
+          color="neutral"
+          variant="solid"
+          @click="revoke(item)"
           >撤销授权</VButton
-        ><span v-else class="text-sm text-gray-400">已撤销</span>
+        ><span v-else class="text-sm text-foreground-muted">已撤销</span>
       </div>
     </div>
   </div>
 </template>
+
+<style>
+@layer halo-plugins.oidc-server {
+  .oidc-authorizations {
+    min-width: 0;
+    padding: var(--ui-page-padding-block) var(--ui-page-padding-inline);
+  }
+
+  .oidc-authorizations-list {
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-color-surface);
+  }
+
+  .oidc-authorization-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .oidc-authorization-row + .oidc-authorization-row {
+    border-top: 1px solid var(--ui-color-border);
+  }
+
+  .oidc-authorization-description {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+</style>

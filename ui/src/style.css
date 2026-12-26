@@ -1,0 +1,31 @@
+@reference "tailwindcss";
+@import 'tailwindcss/utilities.css' layer(halo-plugins.oidc-server.utilities) source(none);
+@import '@halo-dev/design-tokens/tailwind.css';
+/* Keep the utility set explicit: scanning SFC style text also matches transform/border
+ * utilities and would register unprefixed --tw-* properties on the host. */
+@source inline("bg-surface-muted bg-surface-subtle block break-all flex flex-wrap gap-2 gap-3 items-center justify-between justify-end mb-2 mb-4 mt-1 p-3 p-8 rounded-base select-all text-base text-center text-foreground text-foreground-muted text-foreground-secondary text-sm text-xs");
+
+@layer halo-plugins.oidc-server {
+  .oidc-weight-medium {
+    font-weight: 500;
+  }
+
+  .oidc-stack {
+    display: grid;
+    min-width: 0;
+    gap: 1rem;
+    padding: 1px;
+  }
+
+  .oidc-stack-compact {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .oidc-stack-relaxed {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+}

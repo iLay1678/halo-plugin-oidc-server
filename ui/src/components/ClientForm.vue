@@ -89,9 +89,10 @@ async function submit() {
 <template>
   <VModal
     ref="modal"
+    default-visible
     class="oidc-client-modal"
     :title="client ? '编辑 OIDC 应用' : '创建 OIDC 应用'"
-    :width="640"
+    width="min(40rem, calc(100vw - 1.5rem))"
     :body-class="['oidc-client-form-body']"
     @close="emit('close')"
   >
@@ -193,7 +194,7 @@ async function submit() {
     <template #footer>
       <div class="oidc-client-actions">
         <VButton :disabled="saving" @click="modal?.close()">取消</VButton>
-        <VButton type="secondary" :loading="saving" @click="submitForm('oidc-client-form')">
+        <VButton color="primary" :loading="saving" @click="submitForm('oidc-client-form')">
           {{ client ? '保存修改' : '创建应用' }}
         </VButton>
       </div>
@@ -202,59 +203,61 @@ async function submit() {
 </template>
 
 <style>
-.oidc-client-modal .modal-header,
-.oidc-client-modal .modal-footer {
-  flex-shrink: 0;
-}
+@layer halo-plugins.oidc-server {
+  .oidc-client-modal .modal-header,
+  .oidc-client-modal .modal-footer {
+    flex-shrink: 0;
+  }
 
-.oidc-client-modal .modal-body {
-  min-height: 0;
-}
+  .oidc-client-modal .modal-body {
+    min-height: 0;
+  }
 
-.oidc-client-form-body .formkit-outer,
-.oidc-client-form-body .formkit-wrapper,
-.oidc-client-form-body .formkit-inner,
-.oidc-client-form-body .formkit-fieldset {
-  max-width: none !important;
-  min-width: 0;
-}
+  .oidc-client-form-body .formkit-outer,
+  .oidc-client-form-body .formkit-wrapper,
+  .oidc-client-form-body .formkit-inner,
+  .oidc-client-form-body .formkit-fieldset {
+    max-width: none !important;
+    min-width: 0;
+  }
 
-.oidc-client-form-body .formkit-fieldset {
-  width: 100%;
-}
+  .oidc-client-form-body .formkit-fieldset {
+    width: 100%;
+  }
 
-.oidc-client-form-body .formkit-outer {
-  padding-top: 12px;
-  padding-bottom: 12px;
-}
+  .oidc-client-form-body .formkit-outer {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
 
-.oidc-client-form-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-}
-
-.oidc-client-form-row .formkit-outer {
-  padding: 0;
-}
-
-.oidc-client-type-help {
-  margin: 8px 0 12px;
-  color: #6b7280;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.oidc-client-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-@media (max-width: 639px) {
   .oidc-client-form-row {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
+  }
+
+  .oidc-client-form-row .formkit-outer {
+    padding: 0;
+  }
+
+  .oidc-client-type-help {
+    margin: 8px 0 12px;
+    color: var(--ui-color-foreground-muted);
+    font-size: var(--ui-control-font-size-xs);
+    line-height: 1.6;
+  }
+
+  .oidc-client-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (max-width: 639px) {
+    .oidc-client-form-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
   }
 }
 </style>

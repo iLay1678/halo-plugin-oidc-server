@@ -6,7 +6,7 @@
 
 为 Halo 提供 OpenID Connect 身份提供方能力，使用现有 Halo 账户登录第三方应用。管理员注册应用、按 Halo 角色控制应用访问，用户在授权前确认权限，并可以在个人中心撤销授权。
 
-[![Halo](https://img.shields.io/badge/Halo-%E2%89%A52.26.0-blue)](https://www.halo.run)
+[![Halo](https://img.shields.io/badge/Halo-%E2%89%A52.28.0-blue)](https://www.halo.run)
 [![Java](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/projects/jdk/21/)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
 
@@ -59,7 +59,7 @@
 
 ## 安装与配置
 
-需要 Halo **2.26.0 或更高版本**，Halo 使用 Java 21。通过 Halo Console 的「插件」上传构建后的 JAR，启用后刷新 Console 和个人中心。
+需要 Halo **2.28.0 或更高版本**，Halo 使用 Java 21。通过 Halo Console 的「插件」上传构建后的 JAR，启用后刷新 Console 和个人中心。
 
 在 Halo 中配置正确的外部访问地址，例如 `https://halo.example.com`。OIDC issuer 为该地址加 `/oidc`：`https://halo.example.com/oidc`。issuer 使用管理员配置的固定地址，不使用请求中的 Host 推导。生产环境使用 HTTPS；HTTP 仅支持本机环回地址用于开发。
 
@@ -250,7 +250,7 @@ docs/screenshots/         # README 界面截图
 
 | 工具 | 要求 |
 | --- | --- |
-| Halo | ≥2.26.0 |
+| Halo | ≥2.28.0 |
 | JDK | 21，包含 `javac`；JRE 只能运行，不能编译 |
 | Node.js | ≥22.12.0 |
 | pnpm | 10.33.0，Gradle 可在工程内下载，无需全局安装 |
